@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API 571 — Damage Mechanisms Explorer</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+
+    <!-- ── HEADER ──────────────────────────────────────────────────────── -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-brand">
+          <span class="brand-badge">API 571</span>
+          <div class="brand-text">
+            <h1>Damage Mechanisms Explorer</h1>
+            <p class="header-sub">Panduan Inspeksi Dan Pemetaan Kerusakan Peralatan Kilang Berdasarkan API 571</p>
+          </div>
+        </div>
+        <div class="header-metrics" aria-label="Ringkasan data">
+          <div class="metric-card">
+            <span class="metric-value" id="totalMechanisms">0</span>
+            <span class="metric-label">Total Node</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="visibleMechanisms">0</span>
+            <span class="metric-label">Ditampilkan</span>
+          </div>
+          <div class="metric-card danger">
+            <span class="metric-value" id="highRiskMechanisms">0</span>
+            <span class="metric-label">High Risk</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="categoryCount">0</span>
+            <span class="metric-label">Cabang</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-shell">
+
+      <!-- ── DASHBOARD ──────────────────────────────────────────────── -->
+      <section class="dashboard-grid" aria-label="Dashboard ringkasan">
+
+        <article class="dash-panel">
+          <div class="dash-panel-head">
+            <div class="dash-panel-label">Coverage</div>
+            <h2 class="dash-panel-title">API 571 Branches</h2>
+            <span class="live-badge">live</span>
+          </div>
+          <div id="categoryBreakdown" class="bar-list"></div>
+        </article>
+
+        <article class="dash-panel">
+          <div class="dash-panel-head">
+            <div class="dash-panel-label">Equipment</div>
+            <h2 class="dash-panel-title">Susceptibility Index</h2>
+          </div>
+          <div id="locationBreakdown" class="bar-list"></div>
+        </article>
+
+        <article class="dash-panel">
+          <div class="dash-panel-head">
+            <div class="dash-panel-label">Material</div>
+            <h2 class="dash-panel-title">Susceptibility Index</h2>
+          </div>
+          <div id="materialBreakdown" class="bar-list"></div>
+        </article>
+
+      </section>
+
+      <!-- ── WORKSPACE ──────────────────────────────────────────────── -->
+      <section class="workspace-grid">
+
+        <!-- Sidebar menu -->
+        <aside class="menu-panel" aria-label="Menu API 571">
+          <div class="menu-panel-head">
+            <span class="dash-panel-label">Menu</span>
+            <h2 class="dash-panel-title">Failure Mode</h2>
+          </div>
+          <nav id="menuTree" class="menu-tree" aria-label="Daftar isi API 571"></nav>
+        </aside>
+
+        <!-- Main workspace -->
+        <section class="workspace-main">
+
+          <!-- Toolbar -->
+          <section class="toolbar" aria-label="Filter mekanisme">
+            <div class="search-field">
+              <svg class="search-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <input id="searchInput" type="search" placeholder="Cari mekanisme, material, lokasi, atau inspeksi…" />
+            </div>
+            <div class="filter-chips" aria-label="Kategori">
+              <button class="chip is-active" data-category="all" type="button">Semua</button>
+              <button class="chip" data-category="uniform-thinning" type="button">Uniform Thinning</button>
+              <button class="chip" data-category="localized-thinning" type="button">Localized Thinning</button>
+              <button class="chip" data-category="cracking" type="button">Cracking</button>
+              <button class="chip" data-category="metallurgical-degradation" type="button">Metallurgical Degradation</button>
+              <button class="chip" data-category="high-temperature-failure" type="button">High Temperature Failure</button>
+              <button class="chip" data-category="cui-graph" type="button">CUI</button>
+            </div>
+            <div class="filter-chips severity-chips" aria-label="Severity">
+              <button class="chip is-active" data-severity="all" type="button">All risk</button>
+              <button class="chip chip-high" data-severity="high" type="button">High</button>
+              <button class="chip chip-medium" data-severity="medium" type="button">Medium</button>
+              <button class="chip chip-low" data-severity="low" type="button">Low</button>
+            </div>
+          </section>
+
+          <!-- Content -->
+          <section class="content-grid">
+            <div class="list-col">
+              <div class="list-header">
+                <h2 id="listTitle">Mechanisms</h2>
+                <p id="resultSummary">Memuat data…</p>
+                <p id="menuDescription" class="menu-description"></p>
+              </div>
+              <div id="mechanismList" class="mechanism-list" aria-live="polite"></div>
+            </div>
+
+            <aside class="detail-panel detail-modal-overlay hidden" aria-label="Detail mekanisme">
+              <button class="detail-close" type="button" aria-label="Tutup">&times;</button>
+              <div id="detailContent" class="hidden">
+                <div class="detail-header">
+                  <span class="detail-eyebrow" id="detailCategory"></span>
+                  <h2 id="detailTitle"></h2>
+                  <div class="detail-meta">
+                    <span id="detailSeverity"></span>
+                  </div>
+                </div>
+                <p id="detailDescription" class="detail-desc"></p>
+
+                <div class="detail-section">
+                  <div class="detail-section-label">
+                    <svg viewBox="0 0 16 16" fill="none"><path d="M2 8h12M8 2v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    Common Locations
+                  </div>
+                  <ul id="detailLocations"></ul>
+                </div>
+
+                <div class="detail-section">
+                  <div class="detail-section-label">
+                    <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                    Susceptible Materials
+                  </div>
+                  <ul id="detailMaterials"></ul>
+                </div>
+
+                <div class="detail-section">
+                  <div class="detail-section-label">
+                    <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    Inspection Focus
+                  </div>
+                  <ul id="detailInspection"></ul>
+                </div>
+              </div>
+              <div id="detailEmptyState" class="detail-empty">
+                <div class="detail-empty-icon">
+                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+                    <path d="M24 16v9M24 30v2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <h3>Pilih Mekanisme</h3>
+                <p>Klik salah satu kartu di sebelah kiri untuk melihat detail inspeksi, material rentan, dan lokasi umum.</p>
+              </div>
+            </aside>
+          </section>
+
+        </section>
+      </section>
+    </main>
+
+    <script src="figures.js"></script>
+    <script src="atlasFigures.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
