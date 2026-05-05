@@ -1158,7 +1158,7 @@ const relationGroups = {
   cuiRelated: ["atmospheric-corrosion", "chloride-scc", "oxidation"]
 };
 
-const menuSections = [
+const failureModeMenuSections = [
   {
     id: "uniform-thinning",
     label: "Uniform Thinning",
@@ -1357,6 +1357,678 @@ const menuSections = [
   }
 ];
 
+const menuSections = [
+  {
+    id: "failure-mode",
+    label: "Failure Mode",
+    description:
+      "Kelompok failure mode utama API 571. Buka submenu untuk memilih uniform thinning, localized thinning, cracking, metallurgical degradation, high temperature failure, atau CUI.",
+    children: failureModeMenuSections
+  },
+  {
+    id: "pfd-menu",
+    label: "PFD Damage Mechanism",
+    description: "Peta PFD interaktif untuk damage mechanism per unit proses.",
+    view: "pfd"
+  }
+];
+
+const pfdKeyCatalog = {
+  "1": { label: "Sulfidation", mechanismId: "sulfidation" },
+  "2": { label: "Wet H2S Damage (Blistering/HIC/SOHIC/SSC)", mechanismId: "wet-h2s" },
+  "3": { label: "Creep / Stress Rupture", mechanismId: "creep" },
+  "4": { label: "High Temp H2/H2S Corrosion", mechanismId: "high-temp-h2-h2s-corrosion" },
+  "5": { label: "Polythionic Acid Cracking", mechanismId: "polythionic-acid-scc" },
+  "6": { label: "Naphthenic Acid Corrosion", mechanismId: "naphthenic-acid" },
+  "7": { label: "Ammonium Bisulfide Corrosion", mechanismId: "ammonium-bisulfide-corrosion" },
+  "8": { label: "Ammonium Chloride Corrosion", mechanismId: "ammonium-chloride-corrosion" },
+  "9": { label: "HCl Corrosion", mechanismId: "hydrochloric-acid-corrosion" },
+  "10": { label: "High Temperature Hydrogen Attack (HTHA)", mechanismId: "htha" },
+  "11": { label: "Oxidation", mechanismId: "oxidation" },
+  "12": { label: "Thermal Fatigue", mechanismId: "thermal-fatigue" },
+  "13": { label: "Sour Water Corrosion", mechanismId: "sour-water-corrosion-acidic" },
+  "14": { label: "Refractory Degradation", mechanismId: "refractory-degradation" },
+  "15": { label: "Graphitization", mechanismId: "graphitization" },
+  "16": { label: "Temper Embrittlement", mechanismId: "temper-embrittlement" },
+  "17": { label: "Decarburization", mechanismId: "decarburization" },
+  "18": { label: "Caustic Cracking / Caustic SCC", mechanismId: "caustic-cracking" },
+  "19": { label: "Caustic Corrosion", mechanismId: "caustic-corrosion" },
+  "20": { label: "Erosion / Erosion-Corrosion", mechanismId: "erosion-corrosion" },
+  "21": { label: "Carbonate SCC", mechanismId: "carbonate-cracking" },
+  "22": { label: "Amine Cracking", mechanismId: "amine-cracking" },
+  "23": { label: "Chloride Stress Corrosion Cracking", mechanismId: "chloride-scc" },
+  "24": { label: "Carburization", mechanismId: "carburization" },
+  "25": { label: "Hydrogen Embrittlement", mechanismId: "hydrogen-embrittlement" },
+  "26": { label: "Steam Blanketing", mechanismId: "steam-blanketing" },
+  "27": { label: "Thermal Shock", mechanismId: "thermal-shock" },
+  "30": { label: "Short Term Overheating - Stress Rupture", mechanismId: "short-term-overheating" },
+  "31": { label: "Brittle Fracture", mechanismId: "brittle-fracture" },
+  "32": { label: "Sigma Phase / Chi Embrittlement", mechanismId: "sigma-phase-embrittlement" },
+  "33": { label: "885 F Embrittlement", mechanismId: "885f-embrittlement" },
+  "35": { label: "Reheat Cracking", mechanismId: "reheat-cracking" },
+  "36": { label: "Sulfuric Acid Corrosion", mechanismId: "sulfuric-acid-corrosion" },
+  "37": { label: "Hydrofluoric Acid Corrosion", mechanismId: "hf-acid-corrosion" },
+  "38": { label: "Flue Gas Dew Point Corrosion", mechanismId: "flue-gas-dew-point-corrosion" },
+  "39": { label: "Dissimilar Metal Weld (DMW) Cracking", mechanismId: "dissimilar-weld-cracking" },
+  "40": { label: "Hydrogen Stress Cracking - HF", mechanismId: "hydrogen-stress-cracking-hf" },
+  "41": { label: "Dealloying (Dezincification / Denickelification)", mechanismId: "dealloying" },
+  "42": { label: "CO2 Corrosion", mechanismId: "co2-corrosion" },
+  "44": { label: "Fuel Ash Corrosion", mechanismId: "fuel-ash-corrosion" },
+  "45": { label: "Amine Corrosion", mechanismId: "amine-corrosion" },
+  "46": { label: "Corrosion Under Insulation (CUI)", mechanismId: "cui" },
+  "48": { label: "Ammonia Stress Corrosion Cracking", mechanismId: "ammonia-scc" },
+  "49": { label: "Cooling Water Corrosion", mechanismId: "cooling-water-corrosion" },
+  "50": { label: "Boiler Water / Condensate Corrosion", mechanismId: "boiler-water-condensate-corrosion" },
+  "51": { label: "Microbiologically Induced Corrosion (MIC)", mechanismId: "mic" },
+  "52": { label: "Liquid Metal Embrittlement", mechanismId: "liquid-metal-embrittlement" },
+  "53": { label: "Galvanic Corrosion", mechanismId: "galvanic-corrosion" },
+  "54": { label: "Mechanical Fatigue", mechanismId: "mechanical-fatigue" },
+  "57": { label: "Titanium Hydriding", mechanismId: "titanium-hydriding" },
+  "59": { label: "Metal Dusting", mechanismId: "metal-dusting" },
+  "66": { label: "Organic Acid Corrosion", mechanismId: "aqueous-organic-acid-corrosion" },
+  xx: {
+    label: "Sulfonic Acid (future)",
+    mechanismId: null,
+    note: "Key future pada PFD Caustic Treating; belum ada card mekanisme resmi di library saat ini."
+  }
+};
+
+function buildPfdLegendRows(codes, config) {
+  return codes.map((code, index) => ({
+    code,
+    x: config.x,
+    y: config.y + index * config.rowHeight,
+    width: config.width,
+    height: config.height
+  }));
+}
+
+function buildPfdHotspotRow(codes, x, y, dx = 16) {
+  return codes.map((code, index) => ({ code, x: x + index * dx, y }));
+}
+
+function buildPfdHotspotGrid(rows, x, y, dx = 16, dy = 16) {
+  return rows.flatMap((codes, rowIndex) =>
+    buildPfdHotspotRow(codes, x, y + rowIndex * dy, dx)
+  );
+}
+
+const pfdPages = [
+  {
+    id: "crude-vacuum",
+    figure: "5-65",
+    page: 348,
+    title: "Crude Unit / Vacuum",
+    image: "assets/pfd/api571-pfd-p348.jpg",
+    keys: ["1", "2", "3", "5", "6", "8", "9", "11", "18", "19", "20", "23", "30", "33", "39", "42", "44", "48", "52", "66"],
+    legendOnlyKeys: ["39"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: [
+      { code: "1", x: 60, y: 481, width: 255, height: 15 },
+      { code: "2", x: 60, y: 497, width: 255, height: 15 },
+      { code: "3", x: 60, y: 513, width: 255, height: 15 },
+      { code: "5", x: 60, y: 529, width: 255, height: 15 },
+      { code: "6", x: 60, y: 545, width: 255, height: 15 },
+      { code: "8", x: 60, y: 560, width: 255, height: 15 },
+      { code: "9", x: 60, y: 575, width: 255, height: 15 },
+      { code: "11", x: 60, y: 590, width: 255, height: 15 },
+      { code: "18", x: 60, y: 606, width: 255, height: 15 },
+      { code: "19", x: 60, y: 621, width: 255, height: 15 },
+      { code: "20", x: 60, y: 636, width: 255, height: 15 },
+      { code: "23", x: 60, y: 651, width: 255, height: 15 },
+      { code: "30", x: 60, y: 666, width: 255, height: 15 },
+      { code: "33", x: 60, y: 682, width: 255, height: 15 },
+      { code: "39", x: 60, y: 697, width: 255, height: 15 },
+      { code: "42", x: 60, y: 712, width: 255, height: 15 },
+      { code: "44", x: 60, y: 727, width: 255, height: 15 },
+      { code: "48", x: 60, y: 742, width: 255, height: 15 },
+      { code: "52", x: 60, y: 757, width: 255, height: 15 },
+      { code: "66", x: 60, y: 772, width: 255, height: 15 }
+    ],
+    hotspots: [
+      { code: "2", x: 357, y: 71 }, { code: "8", x: 373, y: 71 }, { code: "9", x: 390, y: 71 }, { code: "20", x: 406, y: 71 }, { code: "42", x: 423, y: 71 },
+      { code: "48", x: 356, y: 88 }, { code: "52", x: 373, y: 88 }, { code: "66", x: 389, y: 88 },
+      { code: "8", x: 531, y: 82 }, { code: "9", x: 548, y: 82 }, { code: "20", x: 565, y: 82 },
+      { code: "9", x: 171, y: 137 }, { code: "8", x: 349, y: 140 }, { code: "9", x: 365, y: 140 }, { code: "2", x: 789, y: 150 },
+      { code: "8", x: 449, y: 200 }, { code: "9", x: 466, y: 200 }, { code: "8", x: 501, y: 215 }, { code: "9", x: 518, y: 215 },
+      { code: "2", x: 586, y: 218 }, { code: "8", x: 603, y: 218 }, { code: "9", x: 619, y: 218 }, { code: "20", x: 636, y: 218 }, { code: "42", x: 652, y: 218 }, { code: "66", x: 669, y: 218 },
+      { code: "18", x: 278, y: 247 }, { code: "19", x: 294, y: 247 }, { code: "1", x: 277, y: 300 }, { code: "18", x: 294, y: 300 }, { code: "19", x: 311, y: 300 },
+      { code: "8", x: 454, y: 294 }, { code: "9", x: 472, y: 294 }, { code: "8", x: 553, y: 310 }, { code: "9", x: 570, y: 310 },
+      { code: "9", x: 914, y: 278 }, { code: "20", x: 931, y: 278 }, { code: "42", x: 949, y: 278 }, { code: "9", x: 873, y: 374 },
+      { code: "1", x: 207, y: 386 }, { code: "1", x: 300, y: 397 }, { code: "6", x: 316, y: 397 }, { code: "20", x: 333, y: 397 }, { code: "23", x: 349, y: 397 },
+      { code: "1", x: 450, y: 431 }, { code: "6", x: 466, y: 431 },
+      { code: "1", x: 87, y: 430 }, { code: "3", x: 103, y: 430 }, { code: "5", x: 119, y: 430 }, { code: "6", x: 136, y: 430 }, { code: "11", x: 153, y: 430 },
+      { code: "19", x: 87, y: 447 }, { code: "20", x: 103, y: 447 }, { code: "23", x: 119, y: 447 }, { code: "30", x: 136, y: 447 }, { code: "44", x: 153, y: 447 },
+      { code: "1", x: 388, y: 501 }, { code: "6", x: 404, y: 501 }, { code: "20", x: 388, y: 518 }, { code: "23", x: 405, y: 518 }, { code: "33", x: 387, y: 537 },
+      { code: "1", x: 450, y: 494 }, { code: "6", x: 466, y: 494 }, { code: "1", x: 449, y: 589 }, { code: "6", x: 465, y: 589 },
+      { code: "1", x: 580, y: 474 }, { code: "6", x: 598, y: 474 }, { code: "1", x: 554, y: 511 }, { code: "6", x: 570, y: 511 },
+      { code: "1", x: 580, y: 546 }, { code: "6", x: 598, y: 546 }, { code: "1", x: 678, y: 543 }, { code: "6", x: 695, y: 543 },
+      { code: "1", x: 557, y: 583 }, { code: "6", x: 573, y: 583 },
+      { code: "6", x: 800, y: 500 }, { code: "1", x: 800, y: 597 }, { code: "6", x: 800, y: 614 },
+      { code: "6", x: 889, y: 479 }, { code: "6", x: 996, y: 490 }, { code: "1", x: 872, y: 595 }, { code: "6", x: 888, y: 595 },
+      { code: "6", x: 996, y: 572 }, { code: "1", x: 990, y: 611 }, { code: "6", x: 1006, y: 611 }, { code: "1", x: 990, y: 660 }, { code: "6", x: 1006, y: 660 },
+      { code: "1", x: 466, y: 690 }, { code: "6", x: 482, y: 690 },
+      { code: "1", x: 682, y: 690 }, { code: "5", x: 699, y: 690 }, { code: "6", x: 716, y: 690 }, { code: "20", x: 686, y: 706 }, { code: "23", x: 704, y: 706 },
+      { code: "1", x: 534, y: 718 }, { code: "3", x: 550, y: 718 }, { code: "5", x: 566, y: 718 }, { code: "6", x: 583, y: 718 }, { code: "11", x: 599, y: 718 },
+      { code: "20", x: 534, y: 735 }, { code: "23", x: 550, y: 735 }, { code: "30", x: 566, y: 735 }, { code: "33", x: 583, y: 735 }, { code: "44", x: 599, y: 735 },
+      { code: "1", x: 801, y: 784 }, { code: "5", x: 818, y: 784 }, { code: "6", x: 836, y: 784 }, { code: "23", x: 854, y: 784 }
+    ]
+  },
+  {
+    id: "delayed-coker",
+    figure: "5-66",
+    page: 349,
+    title: "Delayed Coker",
+    image: "assets/pfd/api571-pfd-p349.jpg",
+    keys: ["1", "2", "3", "6", "7", "8", "11", "12", "20", "21", "24", "27", "30", "33", "41", "46", "48", "51", "66"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: [
+      ...buildPfdLegendRows(["1", "2", "3", "6", "7", "8", "11", "12", "20", "21"], { x: 84, y: 635, width: 228, height: 13, rowHeight: 15.5 }),
+      ...buildPfdLegendRows(["24", "27", "30", "33", "41", "46", "48", "51", "66"], { x: 330, y: 654, width: 232, height: 13, rowHeight: 15.4 })
+    ],
+    hotspots: [
+      ...buildPfdHotspotRow(["1", "3", "12"], 306, 68),
+      ...buildPfdHotspotGrid([["1", "3", "12", "27"], ["33", "46"]], 306, 331),
+      ...buildPfdHotspotRow(["20", "51"], 245, 498),
+      { code: "20", x: 300, y: 498 },
+      ...buildPfdHotspotRow(["1", "12"], 306, 480),
+      ...buildPfdHotspotGrid([["1", "3", "6", "11"], ["20", "24", "30"]], 358, 481),
+      { code: "33", x: 491, y: 349 },
+      ...buildPfdHotspotRow(["2", "8"], 600, 187),
+      { code: "1", x: 605, y: 345 },
+      ...buildPfdHotspotRow(["1", "6"], 565, 466),
+      ...buildPfdHotspotRow(["1", "6"], 600, 591),
+      ...buildPfdHotspotRow(["2", "7", "8", "41", "48", "21", "66"], 592, 89),
+      { code: "21", x: 738, y: 99 },
+      ...buildPfdHotspotGrid([["2", "7", "8"], ["21", "66"]], 664, 171),
+      { code: "2", x: 837, y: 91 },
+      { code: "2", x: 930, y: 91 },
+      ...buildPfdHotspotGrid([["2", "7"], ["8", "21"]], 874, 166),
+      { code: "21", x: 704, y: 400 },
+      ...buildPfdHotspotRow(["1", "6"], 704, 487),
+      { code: "1", x: 758, y: 376 },
+      { code: "1", x: 866, y: 437 }
+    ]
+  },
+  {
+    id: "fcc",
+    figure: "5-67",
+    page: 350,
+    title: "Fluid Catalytic Cracking",
+    image: "assets/pfd/api571-pfd-p350.jpg",
+    keys: ["1", "2", "3", "5", "6", "8", "11", "12", "14", "15", "16", "17", "20", "21", "23", "24", "26", "30", "32", "33", "35", "50"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["1", "2", "3", "5", "6", "8", "11", "12", "14", "15", "16", "17", "20", "21", "23", "24", "26", "30", "32", "33", "35", "50"], { x: 84, y: 523, width: 272, height: 12, rowHeight: 13 }),
+    hotspots: [
+      ...buildPfdHotspotRow(["2", "21", "8"], 276, 80),
+      { code: "8", x: 282, y: 148 },
+      { code: "8", x: 248, y: 164 },
+      { code: "8", x: 139, y: 235 },
+      { code: "1", x: 157, y: 282 },
+      { code: "1", x: 142, y: 328 },
+      { code: "1", x: 287, y: 209 },
+      ...buildPfdHotspotRow(["1", "20"], 287, 272),
+      ...buildPfdHotspotRow(["1", "20"], 286, 377),
+      ...buildPfdHotspotRow(["1", "20"], 375, 426),
+      { code: "33", x: 401, y: 260 },
+      ...buildPfdHotspotRow(["3", "15"], 401, 347),
+      ...buildPfdHotspotRow(["1", "3", "20", "15"], 393, 407),
+      ...buildPfdHotspotRow(["1", "20"], 218, 462),
+      ...buildPfdHotspotRow(["3", "5", "6", "11"], 390, 545),
+      { code: "6", x: 374, y: 486 },
+      ...buildPfdHotspotGrid([["1", "6", "14"], ["12", "15", "26"], ["32", "33", "35"]], 475, 163),
+      ...buildPfdHotspotRow(["3", "5", "11", "12", "26", "16"], 590, 69),
+      { code: "3", x: 655, y: 116 },
+      ...buildPfdHotspotGrid([["3", "14"], ["15", "20"]], 660, 207),
+      ...buildPfdHotspotRow(["14", "33"], 650, 412),
+      ...buildPfdHotspotRow(["1", "20", "15"], 526, 466),
+      ...buildPfdHotspotRow(["1", "6"], 508, 492),
+      ...buildPfdHotspotRow(["1", "20"], 522, 548),
+      { code: "12", x: 522, y: 564 },
+      ...buildPfdHotspotRow(["12", "14", "20"], 625, 532),
+      ...buildPfdHotspotRow(["5", "14", "20"], 618, 623),
+      ...buildPfdHotspotRow(["20", "11", "14", "15"], 815, 84),
+      ...buildPfdHotspotRow(["3", "12"], 913, 214),
+      ...buildPfdHotspotRow(["14", "20", "11", "3"], 772, 299),
+      ...buildPfdHotspotGrid([["32", "17", "20"], ["24", "15"], ["11", "3"]], 905, 287),
+      ...buildPfdHotspotRow(["11", "14", "20"], 916, 358),
+      ...buildPfdHotspotRow(["5", "14"], 939, 85),
+      ...buildPfdHotspotGrid([["11", "3", "30"], ["50", "23"]], 1008, 203),
+      ...buildPfdHotspotRow(["5", "12"], 952, 533),
+      ...buildPfdHotspotRow(["14", "15", "20"], 715, 629),
+      ...buildPfdHotspotRow(["5", "14", "20"], 787, 681),
+      ...buildPfdHotspotRow(["12", "14", "20"], 930, 700),
+      ...buildPfdHotspotRow(["5", "14", "20"], 806, 716),
+      ...buildPfdHotspotRow(["12", "14", "20"], 750, 688)
+    ]
+  },
+  {
+    id: "fcc-light-ends",
+    figure: "5-68",
+    page: 351,
+    title: "FCC Light Ends Recovery",
+    image: "assets/pfd/api571-pfd-p351.jpg",
+    keys: ["2", "7", "8", "20", "21"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["2", "7", "8", "20", "21"], { x: 94, y: 699, width: 252, height: 13, rowHeight: 16 }),
+    hotspots: [
+      ...buildPfdHotspotRow(["2", "7", "8", "21"], 100, 245),
+      ...buildPfdHotspotGrid([["2", "7", "8"], ["20", "21"]], 196, 172),
+      { code: "21", x: 246, y: 289 },
+      { code: "21", x: 246, y: 424 },
+      ...buildPfdHotspotRow(["2", "7", "21"], 250, 335),
+      ...buildPfdHotspotRow(["7", "20", "21"], 335, 172),
+      { code: "21", x: 337, y: 289 },
+      ...buildPfdHotspotRow(["2", "21"], 375, 246),
+      { code: "21", x: 377, y: 423 },
+      ...buildPfdHotspotRow(["2", "7", "21"], 375, 335),
+      ...buildPfdHotspotRow(["2", "21"], 454, 246),
+      ...buildPfdHotspotRow(["7", "20", "21"], 484, 174),
+      { code: "21", x: 482, y: 286 },
+      { code: "21", x: 531, y: 285 },
+      ...buildPfdHotspotRow(["2", "7", "21"], 532, 335),
+      { code: "21", x: 603, y: 335 },
+      { code: "2", x: 680, y: 264 },
+      { code: "2", x: 704, y: 412 },
+      { code: "21", x: 735, y: 412 },
+      { code: "21", x: 530, y: 555 },
+      { code: "21", x: 620, y: 540 },
+      ...buildPfdHotspotRow(["7", "21"], 695, 591),
+      { code: "2", x: 784, y: 264 },
+      { code: "2", x: 945, y: 286 },
+      { code: "2", x: 850, y: 420 }
+    ]
+  },
+  {
+    id: "catalytic-reforming-ccr",
+    figure: "5-69",
+    page: 352,
+    title: "Catalytic Reforming - CCR",
+    image: "assets/pfd/api571-pfd-p352.jpg",
+    keys: ["3", "8", "9", "10", "11", "16", "20", "24", "25", "30", "35", "48", "49", "54", "59"],
+    legendOnlyKeys: ["49"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: [
+      ...buildPfdLegendRows(["3", "8", "9", "10", "11"], { x: 80, y: 714, width: 184, height: 13, rowHeight: 15.5 }),
+      ...buildPfdLegendRows(["16", "20", "24", "25", "30"], { x: 280, y: 714, width: 205, height: 13, rowHeight: 15.5 }),
+      ...buildPfdLegendRows(["35", "48", "49", "54", "59"], { x: 510, y: 714, width: 196, height: 13, rowHeight: 15.5 })
+    ],
+    hotspots: [
+      ...buildPfdHotspotGrid([["3", "16", "25"], ["10", "35"]], 111, 163),
+      ...buildPfdHotspotGrid([["3", "16", "25"], ["10", "35"]], 114, 316),
+      ...buildPfdHotspotGrid([["3", "10", "16"], ["10", "35"]], 114, 451),
+      ...buildPfdHotspotGrid([["3", "16", "25"], ["10", "35"]], 112, 577),
+      { code: "20", x: 115, y: 667 },
+      ...buildPfdHotspotGrid([["11", "24", "30"], ["59", "3", "10"]], 337, 70),
+      ...buildPfdHotspotGrid([["11", "24", "30"], ["59", "3", "10"]], 337, 153),
+      ...buildPfdHotspotGrid([["11", "24", "30"], ["59", "3", "10"]], 337, 291),
+      ...buildPfdHotspotGrid([["11", "24", "30"], ["59", "3", "10"]], 337, 438),
+      { code: "3", x: 258, y: 84 },
+      { code: "3", x: 266, y: 267 },
+      { code: "3", x: 282, y: 405 },
+      { code: "3", x: 286, y: 548 },
+      ...buildPfdHotspotRow(["8", "9"], 455, 260),
+      ...buildPfdHotspotGrid([["3", "10", "16"], ["25"]], 520, 522),
+      ...buildPfdHotspotRow(["8", "9", "54"], 607, 228),
+      ...buildPfdHotspotRow(["8", "9"], 625, 260),
+      ...buildPfdHotspotRow(["8", "9", "48"], 900, 183),
+      ...buildPfdHotspotRow(["8", "9"], 850, 254),
+      ...buildPfdHotspotRow(["8", "9"], 988, 285),
+      ...buildPfdHotspotRow(["8", "9"], 675, 401),
+      { code: "8", x: 612, y: 699 }
+    ]
+  },
+  {
+    id: "catalytic-reforming-fixed-bed",
+    figure: "5-70",
+    page: 353,
+    title: "Catalytic Reforming - Fixed Bed",
+    image: "assets/pfd/api571-pfd-p353.jpg",
+    keys: ["3", "8", "9", "10", "11", "12", "14", "24", "54", "59"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["3", "8", "9", "10", "11", "12", "14", "24", "54", "59"], { x: 848, y: 615, width: 190, height: 13, rowHeight: 16 }),
+    hotspots: [
+      ...buildPfdHotspotRow(["8", "54"], 381, 215),
+      ...buildPfdHotspotRow(["8", "54"], 836, 125),
+      { code: "9", x: 960, y: 130 },
+      { code: "8", x: 960, y: 147 },
+      ...buildPfdHotspotRow(["8", "9"], 1016, 220),
+      ...buildPfdHotspotRow(["8", "9"], 814, 282),
+      { code: "9", x: 690, y: 624 },
+      ...buildPfdHotspotGrid([["3", "10", "11"], ["12", "14", "24"]], 337, 337),
+      ...buildPfdHotspotRow(["3", "10", "12"], 283, 502),
+      ...buildPfdHotspotGrid([["3", "10", "11"], ["24", "59"]], 237, 532),
+      ...buildPfdHotspotGrid([["3", "10", "11"], ["12", "14", "24"]], 500, 337),
+      ...buildPfdHotspotRow(["3", "10", "12"], 445, 508),
+      ...buildPfdHotspotGrid([["3", "10", "11"], ["24", "59"]], 397, 532),
+      ...buildPfdHotspotGrid([["3", "10", "11"], ["12", "14", "24"]], 662, 337),
+      ...buildPfdHotspotRow(["3", "10", "12"], 578, 526),
+      ...buildPfdHotspotGrid([["3", "10", "11"], ["24", "59"]], 500, 532)
+    ]
+  },
+  {
+    id: "hydroprocessing",
+    figure: "5-71",
+    page: 354,
+    title: "Hydroprocessing Units - Hydrotreating, Hydrocracking",
+    image: "assets/pfd/api571-pfd-p354.jpg",
+    keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "16", "20", "22", "23", "25", "30", "31", "32", "35", "45", "46"],
+    legendOnlyKeys: ["46"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "16", "20", "22", "23", "25", "30", "31", "32", "35", "45", "46"], { x: 794, y: 468, width: 255, height: 12, rowHeight: 15 }),
+    hotspots: [
+      { code: "6", x: 229, y: 268 },
+      ...buildPfdHotspotGrid([["1", "4", "5"], ["8", "10", "16"], ["23", "25", "32"]], 256, 314),
+      { code: "4", x: 285, y: 211 },
+      ...buildPfdHotspotGrid([["1", "3", "4"], ["5", "23", "30"], ["6"]], 358, 180),
+      ...buildPfdHotspotGrid([["4", "5"], ["10", "23"]], 421, 140),
+      ...buildPfdHotspotGrid([["4", "5"], ["10", "23"]], 420, 316),
+      ...buildPfdHotspotGrid([["1", "5", "10", "4"], ["16", "25", "31"], ["23", "35"]], 575, 224),
+      { code: "4", x: 640, y: 185 },
+      ...buildPfdHotspotRow(["7", "8", "9", "20"], 560, 75),
+      ...buildPfdHotspotGrid([["2", "7", "8"], ["9", "20", "23"]], 665, 87),
+      { code: "2", x: 886, y: 75 },
+      ...buildPfdHotspotRow(["2", "7"], 728, 223),
+      ...buildPfdHotspotRow(["7", "20"], 660, 300),
+      ...buildPfdHotspotRow(["7", "20"], 805, 293),
+      ...buildPfdHotspotRow(["7", "8", "9", "20"], 742, 182),
+      ...buildPfdHotspotRow(["22", "45"], 850, 139),
+      ...buildPfdHotspotRow(["2", "22", "45"], 900, 196),
+      ...buildPfdHotspotRow(["2", "22", "45"], 888, 230),
+      ...buildPfdHotspotGrid([["2"], ["22"]], 1030, 111),
+      { code: "2", x: 980, y: 360 },
+      { code: "8", x: 970, y: 309 },
+      ...buildPfdHotspotRow(["7", "20"], 802, 404),
+      ...buildPfdHotspotRow(["2", "4", "8", "23"], 355, 403),
+      ...buildPfdHotspotRow(["2", "8"], 325, 494),
+      { code: "8", x: 354, y: 468 },
+      ...buildPfdHotspotRow(["2", "4", "8", "23"], 470, 405),
+      { code: "1", x: 461, y: 576 },
+      { code: "1", x: 381, y: 620 },
+      { code: "1", x: 381, y: 716 }
+    ]
+  },
+  {
+    id: "sulfuric-acid-alkylation",
+    figure: "5-72",
+    page: 355,
+    title: "Sulfuric Acid Alkylation",
+    image: "assets/pfd/api571-pfd-p355.jpg",
+    keys: ["18", "19", "36", "46"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["18", "19", "36", "46"], { x: 88, y: 724, width: 196, height: 13, rowHeight: 15 }),
+    hotspots: [
+      { code: "46", x: 238, y: 105 },
+      { code: "46", x: 272, y: 120 },
+      ...buildPfdHotspotRow(["36", "46"], 317, 110),
+      ...buildPfdHotspotRow(["36", "46"], 414, 85),
+      { code: "46", x: 563, y: 85 },
+      ...buildPfdHotspotRow(["36", "46"], 499, 128),
+      ...buildPfdHotspotRow(["36", "46"], 503, 166),
+      ...buildPfdHotspotRow(["36", "46"], 590, 165),
+      ...buildPfdHotspotRow(["18", "19", "36"], 650, 170),
+      ...buildPfdHotspotRow(["18", "19", "36"], 746, 170),
+      { code: "36", x: 902, y: 105 },
+      ...buildPfdHotspotRow(["18", "19", "36"], 568, 271),
+      ...buildPfdHotspotRow(["18", "19", "36"], 724, 274),
+      ...buildPfdHotspotRow(["18", "19", "36"], 925, 275),
+      ...buildPfdHotspotRow(["36", "46"], 375, 225),
+      ...buildPfdHotspotRow(["18", "19", "36"], 375, 306),
+      ...buildPfdHotspotRow(["36", "46"], 325, 345),
+      ...buildPfdHotspotRow(["36", "46"], 630, 345),
+      ...buildPfdHotspotRow(["36", "46"], 708, 390),
+      ...buildPfdHotspotRow(["36", "46"], 935, 343),
+      ...buildPfdHotspotRow(["36", "46"], 990, 390),
+      ...buildPfdHotspotRow(["18", "19", "36"], 180, 409),
+      { code: "36", x: 162, y: 429 }
+    ]
+  },
+  {
+    id: "hf-alkylation",
+    figure: "5-73",
+    page: 356,
+    title: "HF Alkylation",
+    image: "assets/pfd/api571-pfd-p356.jpg",
+    keys: ["18", "20", "37", "39", "40", "53"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["18", "20", "37", "39", "40", "53"], { x: 112, y: 699, width: 236, height: 13, rowHeight: 15.5 }),
+    hotspots: [
+      ...buildPfdHotspotRow(["37", "40"], 250, 174),
+      ...buildPfdHotspotRow(["37", "40"], 220, 291),
+      ...buildPfdHotspotRow(["37", "53"], 264, 337),
+      ...buildPfdHotspotRow(["18", "37"], 279, 459),
+      { code: "37", x: 236, y: 371 },
+      { code: "20", x: 212, y: 440 },
+      { code: "37", x: 312, y: 617 },
+      ...buildPfdHotspotRow(["20", "53"], 290, 638),
+      { code: "53", x: 397, y: 290 },
+      ...buildPfdHotspotRow(["39", "37"], 397, 309),
+      ...buildPfdHotspotRow(["37", "20", "40", "53"], 423, 287),
+      ...buildPfdHotspotRow(["37", "20", "40", "53"], 502, 254),
+      ...buildPfdHotspotRow(["37", "40"], 499, 310),
+      ...buildPfdHotspotRow(["37", "40"], 497, 335),
+      { code: "40", x: 458, y: 359 },
+      ...buildPfdHotspotRow(["37", "39"], 334, 421),
+      ...buildPfdHotspotRow(["37", "39"], 565, 445),
+      ...buildPfdHotspotRow(["37", "40"], 673, 323),
+      { code: "37", x: 674, y: 256 },
+      ...buildPfdHotspotRow(["37", "53"], 745, 393),
+      ...buildPfdHotspotRow(["37", "40"], 746, 460),
+      { code: "37", x: 918, y: 160 },
+      { code: "37", x: 1002, y: 160 },
+      { code: "37", x: 885, y: 435 },
+      { code: "37", x: 1005, y: 435 },
+      { code: "37", x: 580, y: 673 }
+    ]
+  },
+  {
+    id: "amine-treating",
+    figure: "5-74",
+    page: 357,
+    title: "Amine Treating",
+    image: "assets/pfd/api571-pfd-p357.jpg",
+    keys: ["2", "7", "20", "22", "45", "57"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["2", "7", "20", "22", "45", "57"], { x: 98, y: 699, width: 246, height: 13, rowHeight: 15.5 }),
+    hotspots: [
+      ...buildPfdHotspotRow(["2", "22"], 430, 167),
+      { code: "22", x: 242, y: 220 },
+      ...buildPfdHotspotRow(["2", "22"], 220, 357),
+      ...buildPfdHotspotRow(["2", "22"], 330, 340),
+      ...buildPfdHotspotRow(["20", "45"], 310, 552),
+      ...buildPfdHotspotRow(["2", "45"], 485, 525),
+      { code: "45", x: 475, y: 448 },
+      { code: "22", x: 590, y: 310 },
+      ...buildPfdHotspotRow(["20", "45"], 600, 365),
+      ...buildPfdHotspotRow(["20", "22", "45"], 590, 438),
+      ...buildPfdHotspotRow(["22", "45"], 646, 540),
+      ...buildPfdHotspotRow(["22", "45"], 675, 665),
+      ...buildPfdHotspotRow(["2", "7", "57"], 815, 210),
+      ...buildPfdHotspotRow(["7", "20"], 870, 260),
+      ...buildPfdHotspotRow(["2", "7"], 996, 309),
+      { code: "2", x: 730, y: 353 },
+      ...buildPfdHotspotRow(["22", "45"], 730, 370),
+      ...buildPfdHotspotRow(["7", "20"], 816, 386),
+      ...buildPfdHotspotRow(["22", "45"], 750, 443),
+      ...buildPfdHotspotRow(["22", "45"], 815, 477),
+      ...buildPfdHotspotRow(["22", "45"], 840, 555),
+      ...buildPfdHotspotRow(["22", "45"], 980, 505)
+    ]
+  },
+  {
+    id: "sulfur-recovery",
+    figure: "5-75",
+    page: 358,
+    title: "Sulfur Recovery",
+    image: "assets/pfd/api571-pfd-p358.jpg",
+    keys: ["1", "2", "11", "14", "26", "36", "38", "50"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["1", "2", "11", "14", "26", "36", "38", "50"], { x: 104, y: 663, width: 236, height: 13, rowHeight: 16 }),
+    hotspots: [
+      { code: "2", x: 260, y: 192 },
+      { code: "2", x: 260, y: 366 },
+      { code: "50", x: 507, y: 98 },
+      ...buildPfdHotspotRow(["50", "26"], 515, 188),
+      ...buildPfdHotspotRow(["1", "11", "14", "38"], 372, 342),
+      ...buildPfdHotspotRow(["36", "38"], 488, 393),
+      ...buildPfdHotspotRow(["1", "14"], 700, 177),
+      ...buildPfdHotspotRow(["1", "14"], 790, 177),
+      ...buildPfdHotspotRow(["1", "11"], 625, 253),
+      ...buildPfdHotspotRow(["1", "11"], 930, 253),
+      ...buildPfdHotspotRow(["36", "38"], 657, 393),
+      ...buildPfdHotspotRow(["36", "38"], 785, 393),
+      { code: "36", x: 856, y: 500 },
+      { code: "36", x: 854, y: 527 },
+      { code: "36", x: 943, y: 511 },
+      ...buildPfdHotspotRow(["36", "38"], 960, 545)
+    ]
+  },
+  {
+    id: "sour-water-stripper",
+    figure: "5-76",
+    page: 359,
+    title: "Sour Water Stripper",
+    image: "assets/pfd/api571-pfd-p359.jpg",
+    keys: ["2", "7", "20", "23", "57"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["2", "7", "20", "23", "57"], { x: 100, y: 694, width: 260, height: 13, rowHeight: 15 }),
+    hotspots: [
+      ...buildPfdHotspotRow(["2", "7"], 296, 405),
+      { code: "7", x: 333, y: 405 },
+      ...buildPfdHotspotRow(["2", "7", "23"], 382, 506),
+      ...buildPfdHotspotRow(["7", "20"], 500, 335),
+      { code: "7", x: 494, y: 386 },
+      ...buildPfdHotspotRow(["2", "7", "57"], 590, 187),
+      ...buildPfdHotspotRow(["7", "20"], 740, 180),
+      ...buildPfdHotspotRow(["7", "20"], 680, 253),
+      ...buildPfdHotspotRow(["2", "7"], 660, 309),
+      ...buildPfdHotspotRow(["2", "7", "20"], 835, 280),
+      { code: "7", x: 845, y: 238 }
+    ]
+  },
+  {
+    id: "isomerization",
+    figure: "5-77",
+    page: 360,
+    title: "Isomerization",
+    image: "assets/pfd/api571-pfd-p360.jpg",
+    keys: ["9", "10", "18", "19", "46"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["9", "10", "18", "19", "46"], { x: 104, y: 704, width: 210, height: 13, rowHeight: 15 }),
+    hotspots: [
+      { code: "46", x: 115, y: 160 },
+      { code: "46", x: 246, y: 160 },
+      { code: "46", x: 120, y: 424 },
+      { code: "46", x: 254, y: 424 },
+      { code: "10", x: 475, y: 190 },
+      { code: "10", x: 520, y: 228 },
+      { code: "10", x: 508, y: 447 },
+      { code: "10", x: 563, y: 190 },
+      { code: "10", x: 610, y: 230 },
+      { code: "10", x: 600, y: 435 },
+      { code: "9", x: 804, y: 148 },
+      ...buildPfdHotspotRow(["9", "18", "19"], 912, 161),
+      ...buildPfdHotspotRow(["9", "18", "19"], 994, 180),
+      ...buildPfdHotspotRow(["9", "18", "19"], 991, 213),
+      ...buildPfdHotspotRow(["9", "18", "19"], 993, 270)
+    ]
+  },
+  {
+    id: "hydrogen-reforming",
+    figure: "5-78",
+    page: 361,
+    title: "Hydrogen Reforming",
+    image: "assets/pfd/api571-pfd-p361.jpg",
+    keys: ["3", "10", "11", "12", "14", "16", "21", "22", "23", "26", "27", "30", "32", "35", "39", "42", "45", "50", "59"],
+    legendOnlyKeys: ["35"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["3", "10", "11", "12", "14", "16", "21", "22", "23", "26", "27", "30", "32", "35", "39", "42", "45", "50", "59"], { x: 84, y: 493, width: 254, height: 13, rowHeight: 15.7 }),
+    hotspots: [
+      { code: "10", x: 490, y: 139 },
+      ...buildPfdHotspotRow(["11", "30", "50"], 370, 157),
+      ...buildPfdHotspotGrid([["3", "27", "32", "11"], ["30", "39", "59", "12"]], 388, 190),
+      ...buildPfdHotspotRow(["10", "14", "26", "50"], 455, 230),
+      ...buildPfdHotspotRow(["3", "10", "16"], 611, 175),
+      ...buildPfdHotspotRow(["10", "16"], 780, 160),
+      { code: "10", x: 596, y: 268 },
+      ...buildPfdHotspotRow(["3", "10", "14", "32"], 323, 334),
+      { code: "30", x: 323, y: 350 },
+      ...buildPfdHotspotGrid([["10", "11", "14"], ["27", "39"]], 342, 378),
+      { code: "10", x: 690, y: 352 },
+      { code: "10", x: 458, y: 478 },
+      { code: "10", x: 448, y: 511 },
+      ...buildPfdHotspotGrid([["21", "22"], ["42", "45"]], 496, 506),
+      ...buildPfdHotspotRow(["21", "22", "32", "42", "45"], 635, 502),
+      ...buildPfdHotspotRow(["23", "42"], 925, 431),
+      ...buildPfdHotspotRow(["23", "42"], 927, 498),
+      ...buildPfdHotspotRow(["23", "42"], 875, 615),
+      ...buildPfdHotspotGrid([["22", "23"], ["42", "45"]], 581, 548),
+      ...buildPfdHotspotRow(["21", "22", "23", "42", "45"], 545, 682),
+      ...buildPfdHotspotRow(["21", "22", "23", "42", "45"], 652, 682),
+      ...buildPfdHotspotRow(["21", "22", "42", "45"], 760, 509)
+    ]
+  },
+  {
+    id: "visbreaker",
+    figure: "5-79",
+    page: 362,
+    title: "Visbreaker",
+    image: "assets/pfd/api571-pfd-p362.jpg",
+    keys: ["1", "2", "3", "5", "6", "7", "8", "9", "11", "12", "13", "20", "23", "24", "66"],
+    legendOnlyKeys: ["13"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["1", "2", "3", "5", "6", "7", "8", "9", "11", "12", "13", "20", "23", "24", "66"], { x: 84, y: 532, width: 268, height: 13, rowHeight: 17.4 }),
+    hotspots: [
+      ...buildPfdHotspotGrid([["1", "5", "6"], ["20", "23"]], 195, 414),
+      ...buildPfdHotspotGrid([["1", "3", "5", "6"], ["23", "11", "20", "24"]], 340, 348),
+      ...buildPfdHotspotRow(["1", "5"], 380, 423),
+      { code: "23", x: 394, y: 444 },
+      { code: "1", x: 480, y: 466 },
+      { code: "12", x: 509, y: 444 },
+      ...buildPfdHotspotRow(["2", "8"], 620, 207),
+      ...buildPfdHotspotRow(["1", "6"], 660, 335),
+      ...buildPfdHotspotRow(["1", "6"], 626, 335),
+      { code: "1", x: 580, y: 455 },
+      { code: "1", x: 706, y: 486 },
+      ...buildPfdHotspotGrid([["1", "5"], ["23"]], 670, 666),
+      ...buildPfdHotspotRow(["1", "6"], 705, 263),
+      ...buildPfdHotspotGrid([["2", "7", "8"], ["9", "66"]], 740, 165),
+      ...buildPfdHotspotRow(["8", "9"], 817, 87),
+      ...buildPfdHotspotGrid([["2", "7", "8"], ["9", "66"]], 888, 151),
+      { code: "8", x: 797, y: 235 }
+    ]
+  },
+  {
+    id: "caustic-treating",
+    figure: "5-80",
+    page: 363,
+    title: "Caustic Treating",
+    image: "assets/pfd/api571-pfd-p363.jpg",
+    keys: ["18", "xx"],
+    hotspotSize: { width: 1080, height: 850 },
+    legendRows: buildPfdLegendRows(["18", "xx"], { x: 82, y: 699, width: 210, height: 13, rowHeight: 17 }),
+    hotspots: [
+      { code: "18", x: 530, y: 86 },
+      { code: "18", x: 483, y: 150 },
+      { code: "18", x: 350, y: 250 },
+      { code: "18", x: 232, y: 496 },
+      { code: "18", x: 475, y: 575 },
+      { code: "18", x: 615, y: 492 },
+      { code: "18", x: 662, y: 590 },
+      { code: "18", x: 715, y: 268 },
+      { code: "18", x: 704, y: 352 },
+      { code: "18", x: 755, y: 181 },
+      { code: "18", x: 839, y: 152 },
+      { code: "18", x: 827, y: 329 },
+      { code: "18", x: 950, y: 253 },
+      { code: "18", x: 856, y: 582 },
+      { code: "18", x: 880, y: 647 },
+      { code: "18", x: 986, y: 501 },
+      { code: "xx", x: 856, y: 428 }
+    ]
+  }
+];
+
 const listEl = document.querySelector("#mechanismList");
 const searchInput = document.querySelector("#searchInput");
 const listTitle = document.querySelector("#listTitle");
@@ -1370,8 +2042,21 @@ const categoryBreakdown = document.querySelector("#categoryBreakdown");
 const locationBreakdown = document.querySelector("#locationBreakdown");
 const materialBreakdown = document.querySelector("#materialBreakdown");
 const menuTree = document.querySelector("#menuTree");
+const menuBreadcrumb = document.querySelector("#menuBreadcrumb");
 const categoryButtons = [...document.querySelectorAll("[data-category]")];
 const severityButtons = [...document.querySelectorAll("[data-severity]")];
+const viewButtons = [...document.querySelectorAll("[data-view]")];
+const mechanismView = document.querySelector("#mechanismView");
+const pfdView = document.querySelector("#pfdView");
+const pfdCounter = document.querySelector("#pfdCounter");
+const pfdList = document.querySelector("#pfdList");
+const pfdSelectedTitle = document.querySelector("#pfdSelectedTitle");
+const pfdKeyCount = document.querySelector("#pfdKeyCount");
+const pfdKeyList = document.querySelector("#pfdKeyList");
+const pfdImage = document.querySelector("#pfdImage");
+const pfdHotspots = document.querySelector("#pfdHotspots");
+const pfdCaption = document.querySelector("#pfdCaption");
+const pfdLinkedDetail = document.querySelector("#pfdLinkedDetail");
 
 const detailCategory = document.querySelector("#detailCategory");
 const detailTitle = document.querySelector("#detailTitle");
@@ -1395,7 +2080,11 @@ let selectedCategory = "all";
 let selectedSeverity = "all";
 let selectedId = null;
 let selectedBranchContext = null;
-let expandedMenuIds = new Set();
+let expandedMenuIds = new Set(["failure-mode"]);
+let selectedNavigationPath = ["Failure Mode"];
+let activeView = "mechanisms";
+let selectedPfdId = pfdPages[0].id;
+let selectedPfdKeyCode = null;
 
 const mechanismById = new Map(mechanisms.map((mechanism) => [mechanism.id, mechanism]));
 
@@ -1517,7 +2206,38 @@ function getRootMenuId(menuId) {
   }
 
   const path = findMenuPath(menuId);
-  return path && path[0] ? path[0].id : null;
+  const branchItem = path && path.find((item) => branchMechanismIds[item.id]);
+  return branchItem ? branchItem.id : null;
+}
+
+function getMenuPathLabels(menuId) {
+  if (menuId && menuId.startsWith("node:")) {
+    const mechanism = mechanismById.get(menuId.slice(5));
+    return mechanism ? [...selectedNavigationPath, mechanism.name] : selectedNavigationPath;
+  }
+
+  const path = findMenuPath(menuId);
+  return path && path.length ? path.map((item) => item.label) : [];
+}
+
+function renderMenuBreadcrumb() {
+  const fallbackPath = activeView === "pfd" ? ["PFD Damage Mechanism"] : ["Failure Mode"];
+  const path = selectedNavigationPath.length ? selectedNavigationPath : fallbackPath;
+
+  menuBreadcrumb.innerHTML = "";
+  path.forEach((label, index) => {
+    if (index > 0) {
+      const separator = document.createElement("span");
+      separator.className = "menu-breadcrumb-separator";
+      separator.textContent = ">";
+      menuBreadcrumb.appendChild(separator);
+    }
+
+    const item = document.createElement("span");
+    item.className = "menu-breadcrumb-item";
+    item.textContent = label;
+    menuBreadcrumb.appendChild(item);
+  });
 }
 
 function getPrimaryBranchId(mechanism, preferActiveContext = true) {
@@ -1555,7 +2275,7 @@ function renderDashboard() {
 
   totalMechanisms.textContent = mechanisms.length;
   highRiskMechanisms.textContent = severityTotals.high || 0;
-  categoryCount.textContent = menuSections.length;
+  categoryCount.textContent = failureModeMenuSections.length;
 
   categoryBreakdown.innerHTML = "";
   Object.entries(categoryLabels).forEach(([key, label]) => {
@@ -1633,9 +2353,21 @@ function renderDashboard() {
   });
 }
 
-function handleMenuSelection(menuId) {
-  selectedCategory = menuId;
+function handleMenuSelection(menuId, pathLabels = null) {
   const item = findMenuItem(menuId);
+  const nextNavigationPath = pathLabels || getMenuPathLabels(menuId);
+
+  if (item && item.view === "pfd") {
+    selectedNavigationPath = nextNavigationPath.length ? nextNavigationPath : ["PFD Damage Mechanism"];
+    setActiveView("pfd", true);
+    renderMenu();
+    syncFilterButtons();
+    return;
+  }
+
+  setActiveView("mechanisms", false);
+  selectedCategory = menuId;
+  selectedNavigationPath = nextNavigationPath.length ? nextNavigationPath : ["Failure Mode"];
   selectedBranchContext = getRootMenuId(menuId);
   const hasDropdown = Boolean(
     item && ((item.children && item.children.length) || (item.mechanismIds && item.mechanismIds.length))
@@ -1658,12 +2390,12 @@ function handleMenuSelection(menuId) {
   renderList();
 
   if (targetMechanismId) {
-    selectMechanism(targetMechanismId, true);
+    selectMechanism(targetMechanismId, true, true);
     return;
   }
 }
 
-function createMenuButton(item, className, hasDropdown = false) {
+function createMenuButton(item, className, hasDropdown = false, pathLabels = null) {
   const button = document.createElement("button");
   button.className = hasDropdown ? `${className} has-dropdown` : className;
   button.type = "button";
@@ -1681,11 +2413,11 @@ function createMenuButton(item, className, hasDropdown = false) {
     button.appendChild(chevron);
   }
 
-  button.addEventListener("click", () => handleMenuSelection(item.id));
+  button.addEventListener("click", () => handleMenuSelection(item.id, pathLabels));
   return button;
 }
 
-function buildMechanismLeaf(mechanismId) {
+function buildMechanismLeaf(mechanismId, parentPath = []) {
   const mechanism = mechanismById.get(mechanismId);
   if (!mechanism) {
     return null;
@@ -1697,13 +2429,14 @@ function buildMechanismLeaf(mechanismId) {
     mechanismId: mechanism.id,
     description: mechanism.description
   };
-  return createMenuButton(item, "menu-leaf");
+  return createMenuButton(item, "menu-leaf", false, [...parentPath, item].map((pathItem) => pathItem.label));
 }
 
-function renderMenuItems(items, depth = 0) {
+function renderMenuItems(items, depth = 0, parentPath = []) {
   const fragment = document.createDocumentFragment();
 
   items.forEach((item) => {
+    const itemPath = [...parentPath, item];
     const sectionEl = document.createElement("section");
     sectionEl.className = `menu-section menu-depth-${depth}`;
     const hasDropdown = Boolean(
@@ -1711,17 +2444,17 @@ function renderMenuItems(items, depth = 0) {
     );
     const buttonClass = depth === 0 ? "menu-parent" : "menu-relation";
 
-    sectionEl.appendChild(createMenuButton(item, buttonClass, hasDropdown));
+    sectionEl.appendChild(createMenuButton(item, buttonClass, hasDropdown, itemPath.map((pathItem) => pathItem.label)));
 
     if (hasDropdown && expandedMenuIds.has(item.id)) {
       const children = document.createElement("div");
       children.className = "menu-children";
 
       if (item.children && item.children.length) {
-        children.appendChild(renderMenuItems(item.children, depth + 1));
+        children.appendChild(renderMenuItems(item.children, depth + 1, itemPath));
       } else if (item.mechanismIds && item.mechanismIds.length) {
         item.mechanismIds.forEach((mechanismId) => {
-          const leaf = buildMechanismLeaf(mechanismId);
+          const leaf = buildMechanismLeaf(mechanismId, itemPath);
           if (leaf) {
             children.appendChild(leaf);
           }
@@ -1740,6 +2473,7 @@ function renderMenuItems(items, depth = 0) {
 function renderMenu() {
   menuTree.innerHTML = "";
   menuTree.appendChild(renderMenuItems(menuSections));
+  renderMenuBreadcrumb();
 }
 
 function syncFilterButtons() {
@@ -1754,7 +2488,11 @@ function syncFilterButtons() {
     button.classList.toggle("is-active", button.dataset.severity === selectedSeverity);
   });
   document.querySelectorAll("[data-menu-id]").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.menuId === selectedCategory);
+    const menuId = button.dataset.menuId;
+    button.classList.toggle(
+      "is-active",
+      menuId === selectedCategory || (menuId === "pfd-menu" && activeView === "pfd")
+    );
   });
 }
 
@@ -1906,9 +2644,316 @@ function buildDetailList(label, items) {
   return section;
 }
 
-function selectMechanism(id, forceOpen = false) {
+function getSelectedPfdPage() {
+  return pfdPages.find((page) => page.id === selectedPfdId) || pfdPages[0];
+}
+
+function syncViewButtons() {
+  viewButtons.forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.view === activeView);
+  });
+}
+
+function setActiveView(view, shouldRender = true) {
+  activeView = view === "pfd" ? "pfd" : "mechanisms";
+  mechanismView.classList.toggle("hidden", activeView !== "mechanisms");
+  pfdView.classList.toggle("hidden", activeView !== "pfd");
+  syncViewButtons();
+
+  if (!shouldRender) {
+    return;
+  }
+
+  if (activeView === "pfd") {
+    renderPfd();
+  } else {
+    renderList();
+  }
+}
+
+function renderPfdList(selectedPage) {
+  pfdList.innerHTML = "";
+
+  pfdPages.forEach((page) => {
+    const button = document.createElement("button");
+    button.className = "pfd-nav-item";
+    button.type = "button";
+    button.classList.toggle("is-active", page.id === selectedPage.id);
+
+    const title = document.createElement("span");
+    title.className = "pfd-nav-title";
+    title.textContent = page.title;
+
+    const meta = document.createElement("span");
+    meta.className = "pfd-nav-meta";
+    meta.textContent = `Figure ${page.figure} / page ${page.page} / ${page.keys.length} keys`;
+
+    button.appendChild(title);
+    button.appendChild(meta);
+    button.addEventListener("click", () => {
+      selectedPfdId = page.id;
+      selectedPfdKeyCode = null;
+      renderPfd();
+    });
+
+    pfdList.appendChild(button);
+  });
+}
+
+function buildPfdKeyButton(code) {
+  const key = pfdKeyCatalog[code];
+  const button = document.createElement("button");
+  button.className = "pfd-key-button";
+  button.type = "button";
+  button.classList.toggle("is-active", selectedPfdKeyCode === code);
+  button.classList.toggle("is-unmapped", !key || !key.mechanismId);
+
+  const number = document.createElement("span");
+  number.className = "pfd-key-number";
+  number.textContent = code.toUpperCase();
+
+  const label = document.createElement("span");
+  label.className = "pfd-key-label";
+  label.textContent = key ? key.label : `Unmapped key ${code}`;
+
+  const status = document.createElement("span");
+  status.className = "pfd-key-status";
+  status.textContent = key && key.mechanismId ? "Open card" : "Future";
+
+  button.appendChild(number);
+  button.appendChild(label);
+  button.appendChild(status);
+  button.addEventListener("click", () => selectPfdKey(code));
+  button.addEventListener("mouseenter", () => highlightPfdCode(code, true));
+  button.addEventListener("mouseleave", () => highlightPfdCode(code, false));
+
+  return button;
+}
+
+function selectPfdKey(code) {
+  if (selectedPfdKeyCode === code) {
+    selectedPfdKeyCode = null;
+    selectedId = null;
+    renderList();
+    renderPfd();
+    return;
+  }
+
+  selectedPfdKeyCode = code;
+  const key = pfdKeyCatalog[code];
+
+  if (key && key.mechanismId && mechanismById.has(key.mechanismId)) {
+    selectedId = key.mechanismId;
+    selectedCategory = "all";
+    selectedSeverity = "all";
+    selectedBranchContext = null;
+    searchInput.value = "";
+    renderMenu();
+    syncFilterButtons();
+    renderList();
+  }
+
+  renderPfd();
+  requestAnimationFrame(() => {
+    pfdLinkedDetail.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+function renderPfd() {
+  const page = getSelectedPfdPage();
+  const selectedKey = selectedPfdKeyCode ? pfdKeyCatalog[selectedPfdKeyCode] : null;
+
+  pfdCounter.textContent = `${pfdPages.length} PFD`;
+  renderPfdList(page);
+
+  pfdSelectedTitle.textContent = page.title;
+  pfdKeyCount.textContent = `${page.keys.length} keys`;
+  pfdImage.src = page.image;
+  pfdImage.alt = `Figure ${page.figure} - ${page.title}`;
+  pfdCaption.textContent = `API RP 571 Figure ${page.figure} - ${page.title}, PDF page ${page.page}.`;
+
+  pfdKeyList.innerHTML = "";
+  page.keys.forEach((code) => {
+    pfdKeyList.appendChild(buildPfdKeyButton(code));
+  });
+
+  renderPfdHotspots(page);
+  renderPfdLinkedDetail(selectedKey);
+}
+
+function renderPfdHotspots(page) {
+  pfdHotspots.innerHTML = "";
+
+  const hasHotspots = page.hotspots && page.hotspots.length;
+  const hasLegendRows = page.legendRows && page.legendRows.length;
+  if (!hasHotspots && !hasLegendRows) {
+    pfdHotspots.classList.add("is-empty");
+    return;
+  }
+
+  pfdHotspots.classList.remove("is-empty");
+  const width = page.hotspotSize ? page.hotspotSize.width : 100;
+  const height = page.hotspotSize ? page.hotspotSize.height : 100;
+  const legendOffsetY = Object.prototype.hasOwnProperty.call(page, "legendOffsetY")
+    ? page.legendOffsetY
+    : 0;
+
+  if (hasLegendRows) {
+    page.legendRows.forEach((row) => {
+      const highlight = document.createElement("div");
+      highlight.className = "pfd-legend-highlight";
+      highlight.dataset.code = row.code;
+      highlight.style.left = `${(row.x / width) * 100}%`;
+      highlight.style.top = `${((row.y + legendOffsetY) / height) * 100}%`;
+      highlight.style.width = `${(row.width / width) * 100}%`;
+      highlight.style.height = `${(row.height / height) * 100}%`;
+      highlight.setAttribute("aria-hidden", "true");
+      highlight.classList.toggle("is-active", selectedPfdKeyCode === row.code);
+      pfdHotspots.appendChild(highlight);
+    });
+  }
+
+  if (!hasHotspots) {
+    return;
+  }
+
+  page.hotspots.forEach((hotspot, index) => {
+    const key = pfdKeyCatalog[hotspot.code];
+    const button = document.createElement("button");
+    button.className = "pfd-hotspot";
+    button.type = "button";
+    button.dataset.code = hotspot.code;
+    button.style.left = `${(hotspot.x / width) * 100}%`;
+    button.style.top = `${(hotspot.y / height) * 100}%`;
+    button.classList.toggle("is-active", selectedPfdKeyCode === hotspot.code);
+    button.setAttribute(
+      "aria-label",
+      `PFD callout ${hotspot.code}: ${key ? key.label : "unmapped key"}`
+    );
+    button.title = key ? `${hotspot.code} - ${key.label}` : `Key ${hotspot.code}`;
+    button.textContent = hotspot.code.toUpperCase();
+    button.addEventListener("click", () => selectPfdKey(hotspot.code));
+    button.addEventListener("mouseenter", () => highlightPfdCode(hotspot.code, true));
+    button.addEventListener("mouseleave", () => highlightPfdCode(hotspot.code, false));
+    button.style.setProperty("--hotspot-index", index);
+    pfdHotspots.appendChild(button);
+  });
+}
+
+function highlightPfdCode(code, active) {
+  pfdHotspots
+    .querySelectorAll(`[data-code="${code}"]`)
+    .forEach((button) => button.classList.toggle("is-related", active));
+}
+
+function renderPfdLinkedDetail(key) {
+  pfdLinkedDetail.innerHTML = "";
+
+  if (!key) {
+    const empty = document.createElement("div");
+    empty.className = "pfd-linked-empty";
+    empty.innerHTML = `
+      <h3>Pilih key damage mechanism</h3>
+      <p>Key yang dipilih akan membuka card detail mekanisme di area ini.</p>
+    `;
+    pfdLinkedDetail.appendChild(empty);
+    return;
+  }
+
+  if (!key.mechanismId || !mechanismById.has(key.mechanismId)) {
+    const placeholder = document.createElement("div");
+    placeholder.className = "pfd-linked-empty pfd-linked-warning";
+    placeholder.innerHTML = `
+      <h3>${key.label}</h3>
+      <p>${key.note || "Key ini belum memiliki card detail di library mekanisme."}</p>
+    `;
+    pfdLinkedDetail.appendChild(placeholder);
+    return;
+  }
+
+  const mechanism = mechanismById.get(key.mechanismId);
+  const head = document.createElement("div");
+  head.className = "pfd-linked-head";
+
+  const text = document.createElement("div");
+  const label = document.createElement("span");
+  label.className = "dash-panel-label";
+  label.textContent = "Linked Detail Card";
+  const title = document.createElement("h3");
+  title.textContent = key.label;
+  text.appendChild(label);
+  text.appendChild(title);
+
+  const openButton = document.createElement("button");
+  openButton.className = "pfd-open-explorer";
+  openButton.type = "button";
+  openButton.textContent = "Buka di Explorer";
+  openButton.addEventListener("click", () => {
+    setActiveView("mechanisms");
+    scrollToSelectedMechanism();
+  });
+
+  head.appendChild(text);
+  head.appendChild(openButton);
+  pfdLinkedDetail.appendChild(head);
+  pfdLinkedDetail.appendChild(buildPfdMechanismDetailCard(mechanism));
+}
+
+function buildPfdMechanismDetailCard(mechanism) {
+  const card = document.createElement("article");
+  card.className = "mechanism-card is-selected pfd-linked-card";
+  card.dataset.id = mechanism.id;
+
+  const summary = document.createElement("div");
+  summary.className = "pfd-linked-summary";
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+  const title = document.createElement("h3");
+  title.textContent = mechanism.name;
+  const desc = document.createElement("p");
+  desc.textContent = mechanism.description;
+  body.appendChild(title);
+  body.appendChild(desc);
+
+  const tagRow = document.createElement("div");
+  tagRow.className = "tag-row";
+  const catTag = document.createElement("span");
+  catTag.className = "tag";
+  catTag.textContent = getPrimaryBranchLabel(mechanism);
+  const sevTag = document.createElement("span");
+  sevTag.className = `tag severity-${mechanism.severity}`;
+  sevTag.textContent = `${mechanism.severity} risk`;
+  tagRow.appendChild(catTag);
+  tagRow.appendChild(sevTag);
+
+  summary.appendChild(body);
+  summary.appendChild(tagRow);
+  card.appendChild(summary);
+  card.appendChild(buildExpandedDetail(mechanism));
+
+  return card;
+}
+
+function scrollToSelectedMechanism(block = "start") {
+  if (!selectedId) {
+    return;
+  }
+
+  requestAnimationFrame(() => {
+    const card = listEl.querySelector(`[data-id="${selectedId}"]`);
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block, inline: "nearest" });
+    }
+  });
+}
+
+function selectMechanism(id, forceOpen = false, shouldScroll = false) {
   selectedId = !forceOpen && selectedId === id ? null : id;
   renderList();
+  if (shouldScroll && selectedId) {
+    scrollToSelectedMechanism("start");
+  }
 }
 
 function renderMenuContext() {
@@ -1978,12 +3023,31 @@ function renderDetail() {
   renderBullets(detailInspection, mechanism.inspection);
 }
 
+viewButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedNavigationPath =
+      button.dataset.view === "pfd" ? ["PFD Damage Mechanism"] : getMenuPathLabels(selectedCategory);
+    setActiveView(button.dataset.view);
+    renderMenu();
+    syncFilterButtons();
+  });
+});
+
 categoryButtons.forEach((button) => {
   button.addEventListener("click", () => {
+    setActiveView("mechanisms", false);
     selectedCategory = button.dataset.category;
     selectedBranchContext = selectedCategory === "all" ? null : selectedCategory;
-    if (selectedBranchContext) {
+    const selectedPath = findMenuPath(selectedCategory);
+    if (selectedPath) {
+      selectedPath.forEach((item) => expandedMenuIds.add(item.id));
+      selectedNavigationPath = selectedPath.map((item) => item.label);
+    } else if (selectedBranchContext) {
+      expandedMenuIds.add("failure-mode");
       expandedMenuIds.add(selectedBranchContext);
+      selectedNavigationPath = getMenuPathLabels(selectedBranchContext);
+    } else {
+      selectedNavigationPath = ["Failure Mode"];
     }
     renderMenu();
     syncFilterButtons();
@@ -2005,5 +3069,7 @@ searchInput.addEventListener("input", () => {
 
 renderMenu();
 renderDashboard();
+renderPfd();
 syncFilterButtons();
+syncViewButtons();
 renderList();
